@@ -1,0 +1,44 @@
+name: Construire SO PIZZ GESTION
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraire le projet
+        run: |
+          unzip -q SO_PIZZ_GESTION_PROJET_ANDROID.zip -d source
+
+      - name: Compiler APK
+        run: |
+          cd source/so_pizz_gestion_android
+          gradle assembleDebug
+
+      - name: Récupérer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SO-PIZZ-GESTION-APK
+          path: source/so_pizz_gestion_android/app/build/outputs/apk/debug/app-debug.apk
